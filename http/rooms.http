@@ -20,3 +20,12 @@ GET {{baseUrl}}/rooms?minCapacity=10&equipment=projector
 
 ### Aucun résultat attendu
 GET {{baseUrl}}/rooms?name=xyz
+
+### Get room by id (expected: 200 with the room)
+GET {{baseUrl}}/rooms/1
+
+### Room not found (expected: 404 { "error": "Room not found" })
+GET {{baseUrl}}/rooms/999
+
+### Invalid id (expected: 400)
+GET {{baseUrl}}/rooms/a

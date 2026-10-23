@@ -35,49 +35,92 @@ const ids = (body: { id: number }[]) => body.map((room) => room.id);
 
 describe('GET /rooms', () => {
   test('returns all rooms', async () => {
-    const res = await request(app).get('/rooms');
+    const response = await request(app).get('/rooms');
 
-    expect(res.status).toBe(200);
-    expect(res.body).toHaveLength(3);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveLength(3);
   });
 
   test('filters by minimum capacity', async () => {
-    const res = await request(app).get('/rooms?minCapacity=10');
+    const response = await request(app).get('/rooms?minCapacity=10');
 
-    expect(res.status).toBe(200);
-    expect(ids(res.body)).toEqual([1, 3]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(ids(response.body)).toEqual([1, 3]);
   });
 
   test('filters by equipment', async () => {
-    const res = await request(app).get('/rooms?equipment=whiteboard');
+    const response = await request(app).get('/rooms?equipment=whiteboard');
 
-    expect(ids(res.body)).toEqual([1, 2]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(ids(response.body)).toEqual([1, 2]);
   });
 
   test('filters by floor', async () => {
-    const res = await request(app).get('/rooms?floor=1');
+    const response = await request(app).get('/rooms?floor=1');
 
-    expect(ids(res.body)).toEqual([2]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(ids(response.body)).toEqual([2]);
   });
 
   test('filters by name, case-insensitive', async () => {
-    const res = await request(app).get('/rooms?name=ROOM');
+    const response = await request(app).get('/rooms?name=ROOM');
 
-    expect(ids(res.body)).toEqual([1, 2]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(ids(response.body)).toEqual([1, 2]);
   });
 
   test('combines several filters', async () => {
-    const res = await request(app).get(
+    const response = await request(app).get(
       '/rooms?minCapacity=10&equipment=projector',
     );
 
-    expect(ids(res.body)).toEqual([1, 3]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(ids(response.body)).toEqual([1, 3]);
   });
 
   test('returns an empty array when nothing matches', async () => {
-    const res = await request(app).get('/rooms?name=xyz');
+    const response = await request(app).get('/rooms?name=xyz');
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual([]);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([]);
+  });
+});
+
+describe('GET /rooms/:id', () => {
+  test('returns the room when it exists', async () => {
+    const response = await request(app).get('/rooms/1');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({
+      id: 1,
+      name: 'Room A',
+      capacity: 12,
+      floor: 2,
+      equipment: ['projector', 'whiteboard'],
+    });
+  });
+
+  test('returns 404 when the room does not exist', async () => {
+    const response = await request(app).get('/rooms/999');
+
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ error: 'Room not found' });
+  });
+
+  test('returns 400 when the id is not a number', async () => {
+    const response = await request(app).get('/rooms/abc');
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
   });
 });

@@ -1,12 +1,7 @@
-import express from 'express';
+import { app } from './app';
 
-const app = express();
 const port = 3000;
 
-app.use(express.json());
-
 app.listen(port, () => {
-  console.log(`Serveur lancé sur http://localhost:${port}`);
+  console.log(`Server running on http://localhost:${port}`);
 });
-
-export default app;

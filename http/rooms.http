@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3000
+
+### Toutes les salles
+GET {{baseUrl}}/rooms
+
+### Filtre par capacité minimale
+GET {{baseUrl}}/rooms?minCapacity=10
+
+### Filtre par équipement
+GET {{baseUrl}}/rooms?equipment=projector
+
+### Filtre par étage
+GET {{baseUrl}}/rooms?floor=1
+
+### Filtre par nom (mot-clé, majuscules ignorées)
+GET {{baseUrl}}/rooms?name=ROOM
+
+### Filtres combinés (exemple de l'énoncé)
+GET {{baseUrl}}/rooms?minCapacity=10&equipment=projector
+
+### Aucun résultat attendu
+GET {{baseUrl}}/rooms?name=xyz

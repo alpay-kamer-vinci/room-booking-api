@@ -1,6 +1,8 @@
 import express from 'express';
+import { roomsController } from './controllers/rooms.controller';
 
 export const app = express();
+
 app.use(express.json());
 
-app.get('/rooms');
+app.use('/rooms', roomsController);

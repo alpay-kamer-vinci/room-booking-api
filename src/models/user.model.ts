@@ -4,19 +4,7 @@ export interface User {
   email: string;
 }
 
-export interface UserDBO {
-  id: number;
-  name: string;
-  email: string;
-}
-
-export interface UserDTO {
-  id: number;
-  name: string;
-  email: string;
-}
-
-export const users: UserDBO[] = [
+export const users: User[] = [
   {
     id: 1,
     name: 'Alpay Kamer',

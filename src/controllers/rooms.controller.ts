@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { Room, rooms } from '../models/rooms.model';
-import { isString } from '../utils/rooms.utils';
+import { isNumber, isString } from '../utils/rooms.utils';
 
 export const roomsController = Router();
 
@@ -29,4 +29,18 @@ roomsController.get('/', (request: Request, response: Response) => {
   }
 
   response.status(200).json(results);
+});
+
+roomsController.get('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id))
+    return response.status(400).json({ error: 'Not a number' });
+
+  const room: Room | undefined = rooms.find((room) => room.id === id);
+
+  if (room === undefined)
+    return response.status(404).json({ error: 'Room not found' });
+
+  response.status(200).json(room);
 });

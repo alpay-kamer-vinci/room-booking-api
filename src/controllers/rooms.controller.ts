@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { Room, rooms } from '../models/rooms.model';
-import { isNumber, isString } from '../utils/rooms.utils';
+import { generateNewIdRoom, isNewRoom } from '../utils/rooms.utils';
+import { isNumber, isString } from '../utils/common.utils';
 
 export const roomsController = Router();
 
@@ -53,4 +54,23 @@ roomsController.delete('/:id', (request: Request, response: Response) => {
   rooms.splice(roomIndex, 1);
 
   return response.sendStatus(204);
+});
+
+roomsController.post('/', (request: Request, response: Response) => {
+  const newRoom = request.body;
+
+  if (!isNewRoom(newRoom))
+    return response.status(400).json({ error: 'Invalid new Room' });
+
+  const room: Room = {
+    id: generateNewIdRoom(),
+    name: newRoom.name,
+    capacity: newRoom.capacity,
+    floor: newRoom.floor,
+    equipment: newRoom.equipment,
+  };
+
+  rooms.push(room);
+
+  return response.status(201).json(room);
 });

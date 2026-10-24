@@ -6,6 +6,13 @@ export interface Room {
   equipment: string[];
 }
 
+export interface NewRoom {
+  name: string;
+  capacity: number;
+  floor: number;
+  equipment: string[];
+}
+
 export const rooms: Room[] = [
   {
     id: 1,

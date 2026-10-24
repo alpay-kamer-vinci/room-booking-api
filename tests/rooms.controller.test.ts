@@ -152,3 +152,81 @@ describe('DELETE /rooms/:id', () => {
     expect(rooms).toHaveLength(3); // nothing is removed
   });
 });
+
+describe('POST /rooms', () => {
+  const validRoom = {
+    name: 'Room D',
+    capacity: 10,
+    floor: 1,
+    equipment: ['projector'],
+  };
+
+  test('creates a room and returns 201 with its id', async () => {
+    const response = await request(app).post('/rooms').send(validRoom);
+
+    expect(response.status).toBe(201);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ id: 4, ...validRoom });
+  });
+
+  test('stores the created room', async () => {
+    await request(app).post('/rooms').send(validRoom);
+
+    expect(rooms).toHaveLength(4);
+    expect(rooms[3]).toEqual({ id: 4, ...validRoom });
+  });
+
+  test('generates the id even if the client sends one', async () => {
+    const response = await request(app)
+      .post('/rooms')
+      .send({ ...validRoom, id: 99 });
+
+    expect(response.body.id).toBe(4);
+  });
+
+  test('returns 400 when a field is missing', async () => {
+    const response = await request(app)
+      .post('/rooms')
+      .send({ capacity: 10, floor: 1, equipment: [] });
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+    expect(rooms).toHaveLength(3); // nothing is created
+  });
+
+  test('returns 400 when capacity is not greater than 0', async () => {
+    const response = await request(app)
+      .post('/rooms')
+      .send({ ...validRoom, capacity: 0 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+  });
+
+  test('returns 400 when capacity has the wrong type', async () => {
+    const response = await request(app)
+      .post('/rooms')
+      .send({ ...validRoom, capacity: '10' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+  });
+
+  test('returns 400 when equipment is not an array of strings', async () => {
+    const response = await request(app)
+      .post('/rooms')
+      .send({ ...validRoom, equipment: 'projector' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+  });
+
+  test('returns 400 when the body is empty', async () => {
+    const response = await request(app).post('/rooms');
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+  });
+});

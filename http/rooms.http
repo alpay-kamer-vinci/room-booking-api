@@ -44,3 +44,60 @@ DELETE {{baseUrl}}/rooms/abc
 
 ### Check that room 1 is gone (expected: rooms 2 and 3 only)
 GET {{baseUrl}}/rooms
+
+### Create a room (expected: 201 with the created room and its id)
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "name": "Room D",
+  "capacity": 10,
+  "floor": 1,
+  "equipment": ["projector"]
+}
+
+### Missing name (expected: 400)
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "capacity": 10,
+  "floor": 1,
+  "equipment": []
+}
+
+### Capacity 0 (expected: 400)
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "name": "Room E",
+  "capacity": 0,
+  "floor": 1,
+  "equipment": []
+}
+
+### Capacity as a string (expected: 400)
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "name": "Room E",
+  "capacity": "12",
+  "floor": 1,
+  "equipment": []
+}
+
+### Equipment is not an array (expected: 400)
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "name": "Room E",
+  "capacity": 10,
+  "floor": 1,
+  "equipment": "projector"
+}
+
+### Empty body (expected: 400)
+POST {{baseUrl}}/rooms

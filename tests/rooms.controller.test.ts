@@ -124,3 +124,31 @@ describe('GET /rooms/:id', () => {
     expect(response.body).toHaveProperty('error');
   });
 });
+
+describe('DELETE /rooms/:id', () => {
+  test('deletes the room and returns 204 without body', async () => {
+    const response = await request(app).delete('/rooms/1');
+
+    expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
+    expect(ids(rooms)).toEqual([2, 3]); // only room 1 is removed
+  });
+
+  test('returns 404 when the room does not exist', async () => {
+    const response = await request(app).delete('/rooms/999');
+
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ error: 'Room not found' });
+    expect(rooms).toHaveLength(3); // nothing is removed
+  });
+
+  test('returns 400 when the id is not a number', async () => {
+    const response = await request(app).delete('/rooms/abc');
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+    expect(rooms).toHaveLength(3); // nothing is removed
+  });
+});

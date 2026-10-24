@@ -29,3 +29,18 @@ GET {{baseUrl}}/rooms/999
 
 ### Invalid id (expected: 400)
 GET {{baseUrl}}/rooms/a
+
+### Delete a room (expected: 204, no body)
+DELETE {{baseUrl}}/rooms/1
+
+### Delete the same room again (expected: 404 { "error": "Room not found" })
+DELETE {{baseUrl}}/rooms/1
+
+### Delete a room that does not exist (expected: 404)
+DELETE {{baseUrl}}/rooms/999
+
+### Invalid id (expected: 400)
+DELETE {{baseUrl}}/rooms/abc
+
+### Check that room 1 is gone (expected: rooms 2 and 3 only)
+GET {{baseUrl}}/rooms

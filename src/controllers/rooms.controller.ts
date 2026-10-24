@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { Room, rooms } from '../models/rooms.model';
-import { generateNewIdRoom, isNewRoom } from '../utils/rooms.utils';
+import { generateNewIdRoom, isNewRoom, isRoom } from '../utils/rooms.utils';
 import { isNumber, isString } from '../utils/common.utils';
+import { error } from 'node:console';
 
 export const roomsController = Router();
 
@@ -60,7 +61,7 @@ roomsController.post('/', (request: Request, response: Response) => {
   const newRoom = request.body;
 
   if (!isNewRoom(newRoom))
-    return response.status(400).json({ error: 'Invalid new Room' });
+    return response.status(400).json({ error: 'Invalid new room' });
 
   const room: Room = {
     id: generateNewIdRoom(),
@@ -73,4 +74,30 @@ roomsController.post('/', (request: Request, response: Response) => {
   rooms.push(room);
 
   return response.status(201).json(room);
+});
+
+roomsController.put('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+  const roomModified = request.body;
+
+  if (!isNumber(id))
+    return response.status(400).json({ error: 'Not a number' });
+
+  if (!isRoom(roomModified))
+    return response.status(400).json({ error: 'invalid room' });
+
+  if (roomModified.id !== undefined && roomModified.id !== id)
+    return response.status(400).json({ error: "Ids don't match" });
+
+  const room: Room | undefined = rooms.find((room) => room.id === id);
+
+  if (room === undefined)
+    return response.status(404).json({ error: 'Room not found' });
+
+  room.name = roomModified.name;
+  room.capacity = roomModified.capacity;
+  room.floor = roomModified.floor;
+  room.equipment = roomModified.equipment;
+
+  return response.status(200).json(room);
 });

@@ -1,16 +1,20 @@
-import { NewRoom, rooms } from '../models/rooms.model';
-import { isString } from './common.utils';
+import { NewRoom, Room, rooms } from '../models/rooms.model';
+import { isNumber, isString } from './common.utils';
 
 export function isNewRoom(obj: any): obj is NewRoom {
   return (
     obj &&
-    typeof obj.name === 'string' &&
-    typeof obj.capacity === 'number' &&
+    isString(obj.name) &&
+    isNumber(obj.capacity) &&
     obj.capacity > 0 &&
-    typeof obj.floor === 'number' &&
+    isNumber(obj.floor) &&
     Array.isArray(obj.equipment) &&
     obj.equipment.every(isString)
   );
+}
+
+export function isRoom(obj: any): obj is Room {
+  return obj && (obj.id === undefined || isNumber(obj.id)) && isNewRoom(obj);
 }
 
 export function generateNewIdRoom(): number {

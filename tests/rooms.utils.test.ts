@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach } from '@jest/globals';
 import { rooms } from '../src/models/rooms.model';
-import { isNewRoom, generateNewIdRoom } from '../src/utils/rooms.utils';
+import { isNewRoom, generateNewIdRoom, isRoom } from '../src/utils/rooms.utils';
 
 describe('isNewRoom', () => {
   const validRoom = {
@@ -54,5 +54,37 @@ describe('generateNewIdRoom', () => {
     );
 
     expect(generateNewIdRoom()).toBe(4);
+  });
+});
+
+describe('isRoom', () => {
+  const validRoom = {
+    name: 'Room A',
+    capacity: 12,
+    floor: 2,
+    equipment: ['projector'],
+  };
+
+  test('accepts a room without id', () => {
+    expect(isRoom(validRoom)).toBe(true);
+  });
+
+  test('accepts a room with a numeric id', () => {
+    expect(isRoom({ ...validRoom, id: 1 })).toBe(true);
+  });
+
+  test('rejects an id that is not a number', () => {
+    expect(isRoom({ ...validRoom, id: 'abc' })).toBe(false);
+  });
+
+  test('rejects a missing body', () => {
+    expect(isRoom(undefined)).toBeFalsy();
+  });
+
+  test('rejects invalid room fields', () => {
+    expect(isRoom({ ...validRoom, id: 1, capacity: 0 })).toBe(false);
+    expect(isRoom({ id: 1, capacity: 12, floor: 2, equipment: [] })).toBe(
+      false,
+    );
   });
 });

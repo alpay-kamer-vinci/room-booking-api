@@ -230,3 +230,82 @@ describe('POST /rooms', () => {
     expect(response.body).toHaveProperty('error');
   });
 });
+
+describe('PUT /rooms/:id', () => {
+  const updatedRoom = {
+    name: 'Room A (renovated)',
+    capacity: 20,
+    floor: 2,
+    equipment: ['projector', 'whiteboard', 'screen'],
+  };
+
+  test('updates the room and returns 200 with the updated room', async () => {
+    const response = await request(app).put('/rooms/1').send(updatedRoom);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ id: 1, ...updatedRoom });
+  });
+
+  test('stores the update', async () => {
+    await request(app).put('/rooms/1').send(updatedRoom);
+
+    expect(rooms.find((room) => room.id === 1)).toEqual({
+      id: 1,
+      ...updatedRoom,
+    });
+    expect(rooms).toHaveLength(3); // no room added or removed
+  });
+
+  test('accepts the same id in the body', async () => {
+    const response = await request(app)
+      .put('/rooms/1')
+      .send({ id: 1, ...updatedRoom });
+
+    expect(response.status).toBe(200);
+  });
+
+  test('returns 400 when the id in the body does not match', async () => {
+    const response = await request(app)
+      .put('/rooms/1')
+      .send({ id: 2, ...updatedRoom });
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+  });
+
+  test('returns 404 when the room does not exist', async () => {
+    const response = await request(app).put('/rooms/999').send(updatedRoom);
+
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ error: 'Room not found' });
+  });
+
+  test('returns 400 when the id is not a number', async () => {
+    const response = await request(app).put('/rooms/abc').send(updatedRoom);
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+  });
+
+  test('returns 400 when the body is invalid', async () => {
+    const response = await request(app)
+      .put('/rooms/1')
+      .send({ ...updatedRoom, capacity: 0 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(rooms.find((room) => room.id === 1)?.capacity).toBe(12); // unchanged
+  });
+
+  test('returns 400 when the body is empty', async () => {
+    const response = await request(app).put('/rooms/1');
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+  });
+});

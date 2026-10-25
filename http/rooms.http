@@ -101,3 +101,84 @@ Content-Type: application/json
 
 ### Empty body (expected: 400)
 POST {{baseUrl}}/rooms
+
+### Update a room (expected: 200 with the updated room)
+PUT {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "name": "Room A (renovated)",
+  "capacity": 20,
+  "floor": 2,
+  "equipment": ["projector", "whiteboard", "screen"]
+}
+
+### Update with the same id in the body (expected: 200)
+PUT {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Room A",
+  "capacity": 12,
+  "floor": 2,
+  "equipment": ["projector"]
+}
+
+### Update with a different id in the body (expected: 400)
+PUT {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "id": 2,
+  "name": "Room A",
+  "capacity": 12,
+  "floor": 2,
+  "equipment": ["projector"]
+}
+
+### Room not found (expected: 404 { "error": "Room not found" })
+PUT {{baseUrl}}/rooms/999
+Content-Type: application/json
+
+{
+  "name": "Room X",
+  "capacity": 10,
+  "floor": 1,
+  "equipment": []
+}
+
+### Invalid id (expected: 400)
+PUT {{baseUrl}}/rooms/abc
+Content-Type: application/json
+
+{
+  "name": "Room X",
+  "capacity": 10,
+  "floor": 1,
+  "equipment": []
+}
+
+### Missing field (expected: 400)
+PUT {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "name": "Room A",
+  "floor": 2,
+  "equipment": []
+}
+
+### Capacity 0 (expected: 400)
+PUT {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "name": "Room A",
+  "capacity": 0,
+  "floor": 2,
+  "equipment": []
+}
+
+### Empty body (expected: 400)
+PUT {{baseUrl}}/rooms/1

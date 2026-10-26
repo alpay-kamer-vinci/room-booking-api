@@ -6,8 +6,12 @@ export function isNewUser(value: unknown): value is NewUser {
 
   const user = value as Record<string, unknown>;
 
-  return isString(user.name) && user.name.length > 0
-    && isString(user.email) && user.email.length > 0;
+  return (
+    isString(user.name) &&
+    user.name.length > 0 &&
+    isString(user.email) &&
+    user.email.length > 0
+  );
 }
 
 export function generateNewIdUser(): number {

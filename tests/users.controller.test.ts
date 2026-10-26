@@ -21,6 +21,31 @@ describe('GET /users', () => {
   });
 });
 
+describe('GET /users/:id', () => {
+  test('returns a user by id', async () => {
+    const res = await request(app).get('/users/1');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      id: 1,
+      name: 'Alpay Kamer',
+      email: 'alpay.kamer@example.com',
+    });
+  });
+
+  test('returns 400 for an invalid id', async () => {
+    const res = await request(app).get('/users/abc');
+
+    expect(res.status).toBe(400);
+  });
+
+  test('returns 404 when the user does not exist', async () => {
+    const res = await request(app).get('/users/99');
+
+    expect(res.status).toBe(404);
+  });
+});
+
 describe('POST /users', () => {
   test('creates a user', async () => {
     const res = await request(app).post('/users').send({

@@ -1,11 +1,28 @@
 import { Router, Request, Response } from 'express';
 import { User, users } from '../models/user.model';
 import { generateNewIdUser, isNewUser } from '../utils/users.utils';
+import { isNumber } from '../utils/common.utils';
 
 export const usersController = Router();
 
 usersController.get('/', (_request: Request, response: Response) => {
   return response.status(200).json(users);
+});
+
+usersController.get('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Not a number' });
+  }
+
+  const user = users.find((user) => user.id === id);
+
+  if (user === undefined) {
+    return response.status(404).json({ error: 'User not found' });
+  }
+
+  return response.status(200).json(user);
 });
 
 usersController.post('/', (request: Request, response: Response) => {

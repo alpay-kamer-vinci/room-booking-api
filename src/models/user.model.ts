@@ -4,6 +4,11 @@ export interface User {
   email: string;
 }
 
+export interface NewUser {
+  name: string;
+  email: string;
+}
+
 export const users: User[] = [
   {
     id: 1,

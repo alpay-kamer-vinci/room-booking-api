@@ -69,3 +69,48 @@ describe('POST /users', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('PUT /users/:id', () => {
+  test('updates a user', async () => {
+    const res = await request(app).put('/users/1').send({
+      id: 1,
+      name: 'Updated User',
+      email: 'updated.user@example.com',
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      id: 1,
+      name: 'Updated User',
+      email: 'updated.user@example.com',
+    });
+  });
+
+  test('rejects an invalid user', async () => {
+    const res = await request(app).put('/users/1').send({
+      name: 'Updated User',
+    });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('rejects different ids', async () => {
+    const res = await request(app).put('/users/1').send({
+      id: 2,
+      name: 'Updated User',
+      email: 'updated.user@example.com',
+    });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('returns 404 when the user does not exist', async () => {
+    const res = await request(app).put('/users/99').send({
+      id: 99,
+      name: 'Updated User',
+      email: 'updated.user@example.com',
+    });
+
+    expect(res.status).toBe(404);
+  });
+});

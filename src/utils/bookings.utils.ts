@@ -7,6 +7,10 @@ export function getBookingIds(bookings: Booking[]): number[] {
   return bookings.map((booking) => booking.id);
 }
 
+export function getBookingsRoomIds(bookings: Booking[]): number[] {
+  return [...new Set(bookings.map((booking) => booking.roomId))];
+}
+
 export function roomHasBookings(bookings: Booking[], roomId: number): boolean {
   return bookings.some((booking) => booking.roomId === roomId);
 }

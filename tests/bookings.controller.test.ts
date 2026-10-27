@@ -164,3 +164,109 @@ test('POST /bookings accepts back-to-back bookings', async () => {
     .send({ ...validBody, startTime: '11:00', endTime: '12:00' })
     .expect(201);
 });
+
+test('PUT /bookings/:id updates the booking', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, startTime: '12:00', endTime: '13:00' })
+    .expect('Content-Type', /json/)
+    .expect(200);
+
+  expect(res.body).toEqual({
+    id: 1,
+    ...validBody,
+    startTime: '12:00',
+    endTime: '13:00',
+  });
+  expect(bookings).toEqual([res.body]);
+});
+
+test('PUT /bookings/:id can keep the same time slot', async () => {
+  bookings.push(firstBooking);
+
+  await request(app).put('/bookings/1').send(validBody).expect(200);
+});
+
+test('PUT /bookings/:id returns 400 for an invalid id', async () => {
+  const res = await request(app)
+    .put('/bookings/abc')
+    .send(validBody)
+    .expect('Content-Type', /json/)
+    .expect(400);
+
+  expect(res.body).toEqual({ error: 'Not a number' });
+});
+
+test('PUT /bookings/:id returns 400 for an invalid body', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, startTime: '12:00', endTime: '11:00' })
+    .expect(400);
+
+  expect(res.body).toEqual({ error: 'Invalid booking' });
+});
+
+test('PUT /bookings/:id returns 400 when the body id does not match', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, id: 2 })
+    .expect(400);
+
+  expect(res.body).toEqual({ error: 'Id mismatch' });
+});
+
+test('PUT /bookings/:id returns 404 when the booking does not exist', async () => {
+  const res = await request(app)
+    .put('/bookings/999')
+    .send(validBody)
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'Booking not found' });
+});
+
+test('PUT /bookings/:id returns 404 when the room does not exist', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, roomId: 999 })
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'Room not found' });
+});
+
+test('PUT /bookings/:id returns 404 when the user does not exist', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, userId: 999 })
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'User not found' });
+});
+
+test('PUT /bookings/:id returns 409 when it overlaps another booking', async () => {
+  const otherBooking: Booking = {
+    id: 2,
+    roomId: 1,
+    userId: 1,
+    date: '2026-11-27',
+    startTime: '12:00',
+    endTime: '13:00',
+  };
+  bookings.push(firstBooking, otherBooking);
+
+  const res = await request(app)
+    .put('/bookings/1')
+    .send({ ...validBody, startTime: '12:30', endTime: '13:30' })
+    .expect(409);
+
+  expect(res.body).toEqual({ error: 'Booking overlaps' });
+});

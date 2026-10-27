@@ -55,3 +55,52 @@ bookingsController.post('/', (request: Request, response: Response) => {
 
   return response.status(201).json(booking);
 });
+
+bookingsController.put('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Not a number' });
+  }
+
+  if (!isNewBooking(request.body)) {
+    return response.status(400).json({ error: 'Invalid booking' });
+  }
+
+  const bodyId = (request.body as { id?: number }).id;
+  if (bodyId !== undefined && bodyId !== id) {
+    return response.status(400).json({ error: 'Id mismatch' });
+  }
+
+  const index = bookings.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    return response.status(404).json({ error: 'Booking not found' });
+  }
+
+  const newBooking = request.body;
+
+  if (!rooms.some((room) => room.id === newBooking.roomId)) {
+    return response.status(404).json({ error: 'Room not found' });
+  }
+
+  if (!users.some((user) => user.id === newBooking.userId)) {
+    return response.status(404).json({ error: 'User not found' });
+  }
+
+  if (hasOverlap(bookings, newBooking, id)) {
+    return response.status(409).json({ error: 'Booking overlaps' });
+  }
+
+  const updated = {
+    id,
+    roomId: newBooking.roomId,
+    userId: newBooking.userId,
+    date: newBooking.date,
+    startTime: newBooking.startTime,
+    endTime: newBooking.endTime,
+  };
+  bookings[index] = updated;
+
+  return response.status(200).json(updated);
+});

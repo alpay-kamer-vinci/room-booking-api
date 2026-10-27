@@ -25,6 +25,24 @@ usersController.get('/:id', (request: Request, response: Response) => {
   return response.status(200).json(user);
 });
 
+usersController.delete('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Not a number' });
+  }
+
+  const userIndex = users.findIndex((user) => user.id === id);
+
+  if (userIndex === -1) {
+    return response.status(404).json({ error: 'User not found' });
+  }
+
+  users.splice(userIndex, 1);
+
+  return response.sendStatus(204);
+});
+
 usersController.put('/:id', (request: Request, response: Response) => {
   const id = Number(request.params.id);
   const userModified = request.body;

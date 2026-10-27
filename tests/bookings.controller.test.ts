@@ -2,7 +2,7 @@ import request from 'supertest';
 import { beforeEach, expect, test } from '@jest/globals';
 import { app } from '../src/app';
 import { Booking, bookings } from '../src/models/booking.model';
-import { rooms } from '../src/models/rooms.model';
+import { rooms } from '../src/models/room.model';
 import { users } from '../src/models/user.model';
 
 const firstBooking: Booking = {

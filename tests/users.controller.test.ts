@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
 import { app } from '../src/app';
 import { Booking, bookings } from '../src/models/booking.model';
-import { rooms } from '../src/models/rooms.model';
+import { rooms } from '../src/models/room.model';
 import { User, users } from '../src/models/user.model';
 
 const testUsers: User[] = [

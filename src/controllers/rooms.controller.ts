@@ -8,66 +8,56 @@ import { bookings } from '../models/booking.model';
 export const roomsController = Router();
 
 roomsController.get('/', (request: Request, response: Response) => {
-  const { minCapacity, equipment, floor, name } = request.query;
-  const results: Room[] = [];
+  const { name, minCapacity, floor, equipment } = request.query;
+  const roomsFiltered: Room[] = [];
 
   for (const room of rooms) {
-    if (minCapacity !== undefined && Number(minCapacity) > room.capacity)
+    if (minCapacity !== undefined && Number(minCapacity) > room.capacity) {
       continue;
+    }
 
-    if (isString(equipment) && !room.equipment.includes(equipment)) continue;
-
-    if (floor !== undefined && Number(floor) !== room.floor) continue;
-
-    if (isString(name) && !room.name.toLowerCase().includes(name.toLowerCase()))
+    if (isString(equipment) && !room.equipment.includes(equipment)) {
       continue;
+    }
 
-    results.push(room);
+    if (floor !== undefined && Number(floor) !== room.floor) {
+      continue;
+    }
+
+    const roomNameLowerCase: string = room.name.toLowerCase();
+
+    if (isString(name) && !roomNameLowerCase.includes(name.toLowerCase())) {
+      continue;
+    }
+
+    roomsFiltered.push(room);
   }
 
-  return response.status(200).json(results);
+  return response.status(200).json(roomsFiltered);
 });
 
 roomsController.get('/:id', (request: Request, response: Response) => {
   const id = Number(request.params.id);
 
-  if (!isNumber(id))
-    return response.status(400).json({ error: 'Not a number' });
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Invalid room id' });
+  }
 
   const room: Room | undefined = rooms.find((room) => room.id === id);
 
-  if (room === undefined)
+  if (room === undefined) {
     return response.status(404).json({ error: 'Room not found' });
+  }
 
   return response.status(200).json(room);
-});
-
-roomsController.delete('/:id', (request: Request, response: Response) => {
-  const id = Number(request.params.id);
-
-  if (!isNumber(id))
-    return response.status(400).json({ error: 'Not a number' });
-
-  const roomIndex: number = rooms.findIndex((room) => room.id === id);
-
-  if (roomIndex === -1)
-    return response.status(404).json({ error: 'Room not found' });
-
-  if (getBookingsRoomIds(bookings).includes(id))
-    return response
-      .status(409)
-      .json({ error: 'Cannot delete a room with bookings' });
-
-  rooms.splice(roomIndex, 1);
-
-  return response.sendStatus(204);
 });
 
 roomsController.post('/', (request: Request, response: Response) => {
   const newRoom = request.body;
 
-  if (!isNewRoom(newRoom))
-    return response.status(400).json({ error: 'Invalid new room' });
+  if (!isNewRoom(newRoom)) {
+    return response.status(400).json({ error: 'Invalid new room data' });
+  }
 
   const room: Room = {
     id: generateNewIdRoom(),
@@ -86,19 +76,23 @@ roomsController.put('/:id', (request: Request, response: Response) => {
   const id = Number(request.params.id);
   const roomModified = request.body;
 
-  if (!isNumber(id))
-    return response.status(400).json({ error: 'Not a number' });
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Invalid room id' });
+  }
 
-  if (!isRoom(roomModified))
-    return response.status(400).json({ error: 'invalid room' });
+  if (!isRoom(roomModified)) {
+    return response.status(400).json({ error: 'Invalid room data' });
+  }
 
-  if (roomModified.id !== undefined && roomModified.id !== id)
+  if (roomModified.id !== undefined && roomModified.id !== id) {
     return response.status(400).json({ error: "Ids don't match" });
+  }
 
   const room: Room | undefined = rooms.find((room) => room.id === id);
 
-  if (room === undefined)
+  if (room === undefined) {
     return response.status(404).json({ error: 'Room not found' });
+  }
 
   room.name = roomModified.name;
   room.capacity = roomModified.capacity;
@@ -106,4 +100,28 @@ roomsController.put('/:id', (request: Request, response: Response) => {
   room.equipment = roomModified.equipment;
 
   return response.status(200).json(room);
+});
+
+roomsController.delete('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Invalid room id' });
+  }
+
+  const roomIndex: number = rooms.findIndex((room) => room.id === id);
+
+  if (roomIndex === -1) {
+    return response.status(404).json({ error: 'Room not found' });
+  }
+
+  if (getBookingsRoomIds(bookings).includes(id)) {
+    return response
+      .status(409)
+      .json({ error: 'Cannot delete a room with bookings' });
+  }
+
+  rooms.splice(roomIndex, 1);
+
+  return response.sendStatus(204);
 });

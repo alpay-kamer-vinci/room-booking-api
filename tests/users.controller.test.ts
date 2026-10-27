@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
 import { app } from '../src/app';
+import { Booking, bookings } from '../src/models/booking.model';
+import { rooms } from '../src/models/rooms.model';
 import { users } from '../src/models/user.model';
 
 const initialUsers = users.map((user) => ({ ...user }));
 
 beforeEach(() => {
+  bookings.length = 0;
   users.splice(0, users.length, ...initialUsers.map((user) => ({ ...user })));
 });
 
@@ -43,6 +46,53 @@ describe('GET /users/:id', () => {
 
   test('returns 404 when the user does not exist', async () => {
     const res = await request(app).get('/users/99');
+
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('GET /users/:id/bookings', () => {
+  test("returns a user's booking history with the room and time slot", async () => {
+    const userBooking: Booking = {
+      id: 1,
+      roomId: 1,
+      userId: 1,
+      date: '2026-11-27',
+      startTime: '10:00',
+      endTime: '11:00',
+    };
+    bookings.push(userBooking);
+
+    const res = await request(app).get('/users/1/bookings');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      {
+        id: 1,
+        userId: 1,
+        room: rooms[0],
+        date: '2026-11-27',
+        startTime: '10:00',
+        endTime: '11:00',
+      },
+    ]);
+  });
+
+  test('returns an empty history when the user has no bookings', async () => {
+    const res = await request(app).get('/users/1/bookings');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('returns 400 for an invalid id', async () => {
+    const res = await request(app).get('/users/abc/bookings');
+
+    expect(res.status).toBe(400);
+  });
+
+  test('returns 404 when the user does not exist', async () => {
+    const res = await request(app).get('/users/99/bookings');
 
     expect(res.status).toBe(404);
   });

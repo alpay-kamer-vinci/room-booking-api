@@ -2,6 +2,8 @@ import request from 'supertest';
 import { beforeEach, expect, test } from '@jest/globals';
 import { app } from '../src/app';
 import { Booking, bookings } from '../src/models/booking.model';
+import { rooms } from '../src/models/rooms.model';
+import { users } from '../src/models/user.model';
 
 const firstBooking: Booking = {
   id: 1,
@@ -21,8 +23,20 @@ const secondBooking: Booking = {
   endTime: '15:00',
 };
 
+const validBody = {
+  roomId: 1,
+  userId: 1,
+  date: '2026-11-27',
+  startTime: '10:00',
+  endTime: '11:00',
+};
+
 beforeEach(() => {
   bookings.length = 0;
+  rooms.length = 0;
+  users.length = 0;
+  rooms.push({ id: 1 } as (typeof rooms)[number]);
+  users.push({ id: 1 } as (typeof users)[number]);
 });
 
 test('GET /bookings returns an empty list when there are no bookings', async () => {
@@ -74,3 +88,79 @@ test.each(['abc', 'x1'])(
     expect(res.body).toEqual({ error: 'Not a number' });
   },
 );
+
+test('POST /bookings creates a booking', async () => {
+  const res = await request(app)
+    .post('/bookings')
+    .send(validBody)
+    .expect('Content-Type', /json/)
+    .expect(201);
+
+  expect(res.body).toEqual({ id: 1, ...validBody });
+  expect(bookings).toEqual([{ id: 1, ...validBody }]);
+});
+
+test('POST /bookings generates a new id', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .post('/bookings')
+    .send({ ...validBody, startTime: '12:00', endTime: '13:00' })
+    .expect(201);
+
+  expect(res.body.id).toBe(2);
+});
+
+test.each([
+  ['missing roomId', { ...validBody, roomId: undefined }],
+  ['invalid date', { ...validBody, date: '27/11/2026' }],
+  ['invalid time', { ...validBody, startTime: '25:00' }],
+  ['start after end', { ...validBody, startTime: '12:00', endTime: '11:00' }],
+  ['start equal end', { ...validBody, startTime: '10:00', endTime: '10:00' }],
+])('POST /bookings returns 400 for %s', async (_name, body) => {
+  const res = await request(app)
+    .post('/bookings')
+    .send(body)
+    .expect('Content-Type', /json/)
+    .expect(400);
+
+  expect(res.body).toEqual({ error: 'Invalid booking' });
+});
+
+test('POST /bookings returns 404 when the room does not exist', async () => {
+  const res = await request(app)
+    .post('/bookings')
+    .send({ ...validBody, roomId: 999 })
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'Room not found' });
+});
+
+test('POST /bookings returns 404 when the user does not exist', async () => {
+  const res = await request(app)
+    .post('/bookings')
+    .send({ ...validBody, userId: 999 })
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'User not found' });
+});
+
+test('POST /bookings returns 409 when the booking overlaps', async () => {
+  bookings.push(firstBooking);
+
+  const res = await request(app)
+    .post('/bookings')
+    .send({ ...validBody, startTime: '10:30', endTime: '11:30' })
+    .expect(409);
+
+  expect(res.body).toEqual({ error: 'Booking overlaps' });
+});
+
+test('POST /bookings accepts back-to-back bookings', async () => {
+  bookings.push(firstBooking);
+
+  await request(app)
+    .post('/bookings')
+    .send({ ...validBody, startTime: '11:00', endTime: '12:00' })
+    .expect(201);
+});

@@ -1,4 +1,4 @@
-import { NewRoom, Room, rooms } from '../models/rooms.model';
+import { NewRoom, Room, rooms } from '../models/room.model';
 import { isNumber, isString } from './common.utils';
 
 export function isNewRoom(obj: any): obj is NewRoom {

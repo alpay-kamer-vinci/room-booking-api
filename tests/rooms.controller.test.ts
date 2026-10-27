@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import { app } from '../src/app';
-import { rooms } from '../src/models/rooms.model';
+import { rooms } from '../src/models/room.model';
 import { bookings } from '../src/models/booking.model';
 
 // Reset the in-memory storage before each test

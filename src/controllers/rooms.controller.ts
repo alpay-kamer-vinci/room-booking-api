@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { Room, rooms } from '../models/rooms.model';
+import { Room, rooms } from '../models/room.model';
 import { generateNewIdRoom, isNewRoom, isRoom } from '../utils/rooms.utils';
 import { isNumber, isString } from '../utils/common.utils';
 import { getBookingsRoomIds } from '../utils/bookings.utils';

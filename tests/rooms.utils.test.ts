@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach } from '@jest/globals';
-import { rooms } from '../src/models/rooms.model';
+import { rooms } from '../src/models/room.model';
 import { isNewRoom, generateNewIdRoom, isRoom } from '../src/utils/rooms.utils';
 
 describe('isNewRoom', () => {

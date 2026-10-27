@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { bookings } from '../models/booking.model';
-import { rooms } from '../models/rooms.model';
+import { rooms } from '../models/room.model';
 import { users } from '../models/user.model';
 import { isNumber } from '../utils/common.utils';
 import {

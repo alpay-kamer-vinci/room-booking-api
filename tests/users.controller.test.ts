@@ -3,13 +3,49 @@ import request from 'supertest';
 import { app } from '../src/app';
 import { Booking, bookings } from '../src/models/booking.model';
 import { rooms } from '../src/models/rooms.model';
-import { users } from '../src/models/user.model';
+import { User, users } from '../src/models/user.model';
 
-const initialUsers = users.map((user) => ({ ...user }));
+const testUsers: User[] = [
+  {
+    id: 1,
+    name: 'Alpay Kamer',
+    email: 'alpay.kamer@example.com',
+  },
+  {
+    id: 2,
+    name: 'Mestanov Berke',
+    email: 'mestanov.berke@example.com',
+  },
+  {
+    id: 3,
+    name: 'Musugi Derrick',
+    email: 'musugi.derrick@example.com',
+  },
+  {
+    id: 4,
+    name: 'Lucas Petit',
+    email: 'lucas.petit@example.com',
+  },
+  {
+    id: 5,
+    name: 'Emma Leroy',
+    email: 'emma.leroy@example.com',
+  },
+  {
+    id: 6,
+    name: 'Hugo Moreau',
+    email: 'hugo.moreau@example.com',
+  },
+  {
+    id: 7,
+    name: 'Camille Roux',
+    email: 'camille.roux@example.com',
+  },
+];
 
 beforeEach(() => {
   bookings.length = 0;
-  users.splice(0, users.length, ...initialUsers.map((user) => ({ ...user })));
+  users.splice(0, users.length, ...testUsers.map((user) => ({ ...user })));
 });
 
 describe('GET /users', () => {
@@ -136,21 +172,40 @@ describe('DELETE /users/:id', () => {
     expect(users.some((user) => user.id === 1)).toBe(true);
   });
 
-  test('deletes the user and past bookings', async () => {
-    bookings.push({
-      id: 1,
-      roomId: 1,
-      userId: 1,
-      date: '2000-01-01',
-      startTime: '10:00',
-      endTime: '11:00',
-    });
+  test('deletes the user and only their past bookings', async () => {
+    bookings.push(
+      {
+        id: 1,
+        roomId: 1,
+        userId: 1,
+        date: '2000-01-01',
+        startTime: '10:00',
+        endTime: '11:00',
+      },
+      {
+        id: 2,
+        roomId: 1,
+        userId: 2,
+        date: '2000-01-01',
+        startTime: '12:00',
+        endTime: '13:00',
+      },
+    );
 
     const res = await request(app).delete('/users/1');
 
     expect(res.status).toBe(204);
     expect(users.some((user) => user.id === 1)).toBe(false);
-    expect(bookings).toEqual([]);
+    expect(bookings).toEqual([
+      {
+        id: 2,
+        roomId: 1,
+        userId: 2,
+        date: '2000-01-01',
+        startTime: '12:00',
+        endTime: '13:00',
+      },
+    ]);
   });
 });
 

@@ -3,6 +3,7 @@ import { Booking } from '../src/models/booking.model';
 import {
   generateNewIdBooking,
   getBookingIds,
+  getBookingsRoomIds,
   hasOverlap,
   isNewBooking,
   roomHasBookings,
@@ -32,6 +33,22 @@ test('getBookingIds returns an empty array when there are no bookings', () => {
 
 test('getBookingIds returns the ids of all bookings', () => {
   expect(getBookingIds([firstBooking, secondBooking])).toEqual([1, 5]);
+});
+
+test('getBookingsRoomIds returns an empty array when there are no bookings', () => {
+  expect(getBookingsRoomIds([])).toEqual([]);
+});
+
+test('getBookingsRoomIds returns the room ids of the bookings', () => {
+  expect(getBookingsRoomIds([firstBooking, secondBooking])).toEqual([1, 2]);
+});
+
+test('getBookingsRoomIds returns each room id only once', () => {
+  const sameRoomBooking: Booking = { ...secondBooking, id: 6, roomId: 1 };
+
+  expect(
+    getBookingsRoomIds([firstBooking, sameRoomBooking, secondBooking]),
+  ).toEqual([1, 2]);
 });
 
 test('roomHasBookings returns true when the room has a booking', () => {

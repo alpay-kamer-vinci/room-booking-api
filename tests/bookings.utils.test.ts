@@ -1,7 +1,6 @@
 import { expect, test } from '@jest/globals';
 import { Booking } from '../src/models/booking.model';
 import { getBookingIds } from '../src/utils/bookings.utils';
- 
 
 const firstBooking: Booking = {
   id: 1,

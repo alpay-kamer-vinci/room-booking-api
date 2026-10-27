@@ -67,6 +67,22 @@ usersController.delete('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'User not found' });
   }
 
+  const hasActiveOrFutureBooking = bookings.some(
+    (booking) =>
+      booking.userId === id &&
+      new Date(`${booking.date}T${booking.endTime}:00`) > new Date(),
+  );
+
+  if (hasActiveOrFutureBooking) {
+    return response.status(409).json({ error: 'User has existing bookings' });
+  }
+
+  for (let index = bookings.length - 1; index >= 0; index--) {
+    if (bookings[index].userId === id) {
+      bookings.splice(index, 1);
+    }
+  }
+
   users.splice(userIndex, 1);
 
   return response.sendStatus(204);
@@ -103,6 +119,10 @@ usersController.put('/:id', (request: Request, response: Response) => {
 usersController.post('/', (request: Request, response: Response) => {
   if (!isNewUser(request.body)) {
     return response.status(400).json({ error: 'Invalid new user' });
+  }
+
+  if (users.some((user) => user.email === request.body.email)) {
+    return response.status(409).json({ error: 'Email already exists' });
   }
 
   const newUser: User = {

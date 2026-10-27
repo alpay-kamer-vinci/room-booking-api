@@ -118,6 +118,40 @@ describe('DELETE /users/:id', () => {
 
     expect(res.status).toBe(404);
   });
+
+  test('returns 409 when the user has bookings', async () => {
+    bookings.push({
+      id: 1,
+      roomId: 1,
+      userId: 1,
+      date: '2026-11-27',
+      startTime: '10:00',
+      endTime: '11:00',
+    });
+
+    const res = await request(app).delete('/users/1');
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'User has existing bookings' });
+    expect(users.some((user) => user.id === 1)).toBe(true);
+  });
+
+  test('deletes the user and past bookings', async () => {
+    bookings.push({
+      id: 1,
+      roomId: 1,
+      userId: 1,
+      date: '2000-01-01',
+      startTime: '10:00',
+      endTime: '11:00',
+    });
+
+    const res = await request(app).delete('/users/1');
+
+    expect(res.status).toBe(204);
+    expect(users.some((user) => user.id === 1)).toBe(false);
+    expect(bookings).toEqual([]);
+  });
 });
 
 describe('POST /users', () => {
@@ -141,6 +175,16 @@ describe('POST /users', () => {
     });
 
     expect(res.status).toBe(400);
+  });
+
+  test('returns 409 when the email already exists', async () => {
+    const res = await request(app).post('/users').send({
+      name: 'Another User',
+      email: 'alpay.kamer@example.com',
+    });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'Email already exists' });
   });
 });
 

@@ -2,9 +2,12 @@ import { describe, test, expect, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import { app } from '../src/app';
 import { rooms } from '../src/models/rooms.model';
+import { bookings } from '../src/models/booking.model';
 
 // Reset the in-memory storage before each test
 beforeEach(() => {
+  bookings.length = 0; // no booking by default
+
   rooms.length = 0;
   rooms.push(
     {
@@ -150,6 +153,40 @@ describe('DELETE /rooms/:id', () => {
     expect(response.headers['content-type']).toMatch(/json/);
     expect(response.body).toHaveProperty('error');
     expect(rooms).toHaveLength(3); // nothing is removed
+  });
+
+  test('returns 409 when the room still has bookings', async () => {
+    bookings.push({
+      id: 1,
+      roomId: 1,
+      userId: 1,
+      date: '2026-11-27',
+      startTime: '10:00',
+      endTime: '11:00',
+    });
+
+    const response = await request(app).delete('/rooms/1');
+
+    expect(response.status).toBe(409);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+    expect(rooms).toHaveLength(3); // the room is not deleted
+  });
+
+  test('deletes the room when only other rooms have bookings', async () => {
+    bookings.push({
+      id: 1,
+      roomId: 2,
+      userId: 1,
+      date: '2026-11-27',
+      startTime: '10:00',
+      endTime: '11:00',
+    });
+
+    const response = await request(app).delete('/rooms/1');
+
+    expect(response.status).toBe(204);
+    expect(ids(rooms)).toEqual([2, 3]);
   });
 });
 

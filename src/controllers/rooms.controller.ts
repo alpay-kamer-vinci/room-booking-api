@@ -2,7 +2,8 @@ import { Router, Request, Response } from 'express';
 import { Room, rooms } from '../models/rooms.model';
 import { generateNewIdRoom, isNewRoom, isRoom } from '../utils/rooms.utils';
 import { isNumber, isString } from '../utils/common.utils';
-import { error } from 'node:console';
+import { getBookingsRoomIds } from '../utils/bookings.utils';
+import { bookings } from '../models/booking.model';
 
 export const roomsController = Router();
 
@@ -51,6 +52,11 @@ roomsController.delete('/:id', (request: Request, response: Response) => {
 
   if (roomIndex === -1)
     return response.status(404).json({ error: 'Room not found' });
+
+  if (getBookingsRoomIds(bookings).includes(id))
+    return response
+      .status(409)
+      .json({ error: 'Cannot delete a room with bookings' });
 
   rooms.splice(roomIndex, 1);
 

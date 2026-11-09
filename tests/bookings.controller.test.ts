@@ -270,3 +270,41 @@ test('PUT /bookings/:id returns 409 when it overlaps another booking', async () 
 
   expect(res.body).toEqual({ error: 'Booking overlaps' });
 });
+
+test('DELETE /bookings/:id deletes the booking', async () => {
+  bookings.push(firstBooking, secondBooking);
+
+  await request(app).delete('/bookings/1').expect(204);
+
+  expect(bookings).toEqual([secondBooking]);
+});
+
+test('DELETE /bookings/:id returns 404 when the booking does not exist', async () => {
+  const res = await request(app)
+    .delete('/bookings/999')
+    .expect('Content-Type', /json/)
+    .expect(404);
+
+  expect(res.body).toEqual({ error: 'Booking not found' });
+});
+
+test.each(['abc', 'x1'])(
+  'DELETE /bookings/%s returns 400 for an invalid id',
+  async (invalidId) => {
+    const res = await request(app)
+      .delete(`/bookings/${invalidId}`)
+      .expect('Content-Type', /json/)
+      .expect(400);
+
+    expect(res.body).toEqual({ error: 'Not a number' });
+  },
+);
+
+test('DELETE /bookings/:id does not delete the other bookings', async () => {
+  bookings.push(firstBooking, secondBooking);
+
+  await request(app).delete('/bookings/2').expect(204);
+
+  const res = await request(app).get('/bookings').expect(200);
+  expect(res.body).toEqual([firstBooking]);
+});

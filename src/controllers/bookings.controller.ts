@@ -104,3 +104,21 @@ bookingsController.put('/:id', (request: Request, response: Response) => {
 
   return response.status(200).json(updated);
 });
+
+bookingsController.delete('/:id', (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+
+  if (!isNumber(id)) {
+    return response.status(400).json({ error: 'Not a number' });
+  }
+
+  const index = bookings.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    return response.status(404).json({ error: 'Booking not found' });
+  }
+
+  bookings.splice(index, 1);
+
+  return response.sendStatus(204);
+});

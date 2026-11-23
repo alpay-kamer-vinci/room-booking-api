@@ -5,3 +5,9 @@ export interface RoomCsvDto {
   floor: string;
   equipment: string;
 }
+
+export interface UserCsvDto {
+  id: string;
+  name: string;
+  email: string;
+}

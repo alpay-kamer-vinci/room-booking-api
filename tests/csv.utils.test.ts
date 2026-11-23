@@ -31,4 +31,3 @@ describe('convertToCsv', () => {
     expect(convertToCsv([], columns)).toBe('id;name;capacity;floor;equipment');
   });
 });
-

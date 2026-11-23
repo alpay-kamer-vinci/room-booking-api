@@ -1,7 +1,7 @@
-import { NewRoom, Room, rooms } from '../models/room.model';
+import { NewRoomDTO, RoomDTO, rooms } from '../models/room.model';
 import { isNumber, isString } from './common.utils';
 
-export function isNewRoom(obj: any): obj is NewRoom {
+export function isNewRoomDTO(obj: any): obj is NewRoomDTO {
   return (
     obj &&
     isString(obj.name) &&
@@ -13,8 +13,8 @@ export function isNewRoom(obj: any): obj is NewRoom {
   );
 }
 
-export function isRoom(obj: any): obj is Room {
-  return obj && (obj.id === undefined || isNumber(obj.id)) && isNewRoom(obj);
+export function isRoomDTO(obj: any): obj is RoomDTO {
+  return obj && isNumber(obj.id) && isNewRoomDTO(obj);
 }
 
 export function generateNewIdRoom(): number {

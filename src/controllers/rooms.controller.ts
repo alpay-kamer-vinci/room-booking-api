@@ -1,15 +1,20 @@
 import { Router, Request, Response } from 'express';
-import { Room, rooms } from '../models/room.model';
-import { generateNewIdRoom, isNewRoom, isRoom } from '../utils/rooms.utils';
+import { NewRoom, Room, RoomDTO, rooms } from '../models/room.model';
+import {
+  generateNewIdRoom,
+  isNewRoomDTO,
+  isRoomDTO,
+} from '../utils/rooms.utils';
 import { isNumber, isString } from '../utils/common.utils';
 import { getBookingsRoomIds } from '../utils/bookings.utils';
 import { bookings } from '../models/booking.model';
+import { RoomMapper } from '../mappers/room.mapper';
 
 export const roomsController = Router();
 
 roomsController.get('/', (request: Request, response: Response) => {
   const { name, minCapacity, floor, equipment } = request.query;
-  const roomsFiltered: Room[] = [];
+  const roomsDTOFiltered: RoomDTO[] = [];
 
   for (const room of rooms) {
     if (minCapacity !== undefined && Number(minCapacity) > room.capacity) {
@@ -30,10 +35,10 @@ roomsController.get('/', (request: Request, response: Response) => {
       continue;
     }
 
-    roomsFiltered.push(room);
+    roomsDTOFiltered.push(RoomMapper.toRoomDTO(room));
   }
 
-  return response.status(200).json(roomsFiltered);
+  return response.status(200).json(roomsDTOFiltered);
 });
 
 roomsController.get('/:id', (request: Request, response: Response) => {
@@ -49,15 +54,17 @@ roomsController.get('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'Room not found' });
   }
 
-  return response.status(200).json(room);
+  return response.status(200).json(RoomMapper.toRoomDTO(room));
 });
 
 roomsController.post('/', (request: Request, response: Response) => {
-  const newRoom = request.body;
+  const newRoomDTO = request.body;
 
-  if (!isNewRoom(newRoom)) {
+  if (!isNewRoomDTO(newRoomDTO)) {
     return response.status(400).json({ error: 'Invalid new room data' });
   }
+
+  const newRoom: NewRoom = RoomMapper.toNewRoom(newRoomDTO);
 
   const room: Room = {
     id: generateNewIdRoom(),
@@ -69,22 +76,22 @@ roomsController.post('/', (request: Request, response: Response) => {
 
   rooms.push(room);
 
-  return response.status(201).json(room);
+  return response.status(201).json(RoomMapper.toRoomDTO(room));
 });
 
 roomsController.put('/:id', (request: Request, response: Response) => {
   const id = Number(request.params.id);
-  const roomModified = request.body;
+  const roomDTOModified = request.body;
 
   if (!isNumber(id)) {
     return response.status(400).json({ error: 'Invalid room id' });
   }
 
-  if (!isRoom(roomModified)) {
+  if (!isRoomDTO(roomDTOModified)) {
     return response.status(400).json({ error: 'Invalid room data' });
   }
 
-  if (roomModified.id !== undefined && roomModified.id !== id) {
+  if (roomDTOModified.id !== id) {
     return response.status(400).json({ error: "Ids don't match" });
   }
 
@@ -94,12 +101,14 @@ roomsController.put('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'Room not found' });
   }
 
+  const roomModified: Room = RoomMapper.toRoom(roomDTOModified);
+
   room.name = roomModified.name;
   room.capacity = roomModified.capacity;
   room.floor = roomModified.floor;
   room.equipment = roomModified.equipment;
 
-  return response.status(200).json(room);
+  return response.status(200).json(RoomMapper.toRoomDTO(room));
 });
 
 roomsController.delete('/:id', (request: Request, response: Response) => {

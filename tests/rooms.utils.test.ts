@@ -1,40 +1,81 @@
 import { describe, test, expect, beforeEach } from '@jest/globals';
 import { rooms } from '../src/models/room.model';
-import { isNewRoom, generateNewIdRoom, isRoom } from '../src/utils/rooms.utils';
+import {
+  generateNewIdRoom,
+  isNewRoomDTO,
+  isRoomDTO,
+} from '../src/utils/rooms.utils';
 
-describe('isNewRoom', () => {
-  const validRoom = {
-    name: 'Room A',
-    capacity: 12,
-    floor: 2,
-    equipment: ['projector', 'whiteboard'],
-  };
+const validNewRoom = {
+  name: 'Room A',
+  capacity: 12,
+  floor: 2,
+  equipment: ['projector', 'whiteboard'],
+};
 
-  test('returns true for a valid room', () => {
-    expect(isNewRoom(validRoom)).toBe(true);
+describe('isNewRoomDTO', () => {
+  test('returns true for a valid new room', () => {
+    expect(isNewRoomDTO(validNewRoom)).toBe(true);
   });
 
-  test('accepts floor 0 and an empty equipment list', () => {
-    expect(isNewRoom({ ...validRoom, floor: 0, equipment: [] })).toBe(true);
+  test('accepts an empty equipment array', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, equipment: [] })).toBe(true);
   });
 
-  test('rejects a missing body', () => {
-    expect(isNewRoom(undefined)).toBeFalsy();
+  test('returns a falsy value when the body is missing', () => {
+    expect(isNewRoomDTO(undefined)).toBeFalsy();
+    expect(isNewRoomDTO(null)).toBeFalsy();
   });
 
-  test('rejects a missing field', () => {
-    expect(isNewRoom({ capacity: 12, floor: 2, equipment: [] })).toBe(false);
+  test('returns false when name is not a string', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, name: 12 })).toBe(false);
   });
 
-  test('rejects a capacity that is not greater than 0', () => {
-    expect(isNewRoom({ ...validRoom, capacity: 0 })).toBe(false);
+  test('returns false when capacity is not a number', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, capacity: '12' })).toBe(false);
   });
 
-  test('rejects fields with the wrong type', () => {
-    expect(isNewRoom({ ...validRoom, name: 42 })).toBe(false);
-    expect(isNewRoom({ ...validRoom, capacity: '12' })).toBe(false);
-    expect(isNewRoom({ ...validRoom, floor: '1' })).toBe(false);
-    expect(isNewRoom({ ...validRoom, equipment: 'projector' })).toBe(false);
+  test('returns false when capacity is not greater than 0', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, capacity: 0 })).toBe(false);
+    expect(isNewRoomDTO({ ...validNewRoom, capacity: -5 })).toBe(false);
+  });
+
+  test('returns false when floor is not a number', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, floor: '2' })).toBe(false);
+  });
+
+  test('returns false when equipment is not an array', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, equipment: 'projector' })).toBe(
+      false,
+    );
+  });
+
+  test('returns false when equipment contains a non-string value', () => {
+    expect(isNewRoomDTO({ ...validNewRoom, equipment: ['projector', 3] })).toBe(
+      false,
+    );
+  });
+});
+
+describe('isRoomDTO', () => {
+  test('returns true for a valid room with an id', () => {
+    expect(isRoomDTO({ id: 1, ...validNewRoom })).toBe(true);
+  });
+
+  test('returns false when the id is missing', () => {
+    expect(isRoomDTO(validNewRoom)).toBe(false);
+  });
+
+  test('returns false when the id is not a number', () => {
+    expect(isRoomDTO({ id: '1', ...validNewRoom })).toBe(false);
+  });
+
+  test('returns false when the room fields are invalid', () => {
+    expect(isRoomDTO({ id: 1, ...validNewRoom, capacity: 0 })).toBe(false);
+  });
+
+  test('returns a falsy value when the body is missing', () => {
+    expect(isRoomDTO(undefined)).toBeFalsy();
   });
 });
 
@@ -49,42 +90,11 @@ describe('generateNewIdRoom', () => {
 
   test('returns the highest id + 1', () => {
     rooms.push(
-      { id: 1, name: 'A', capacity: 1, floor: 0, equipment: [] },
-      { id: 3, name: 'C', capacity: 1, floor: 0, equipment: [] },
+      { id: 1, ...validNewRoom },
+      { id: 5, ...validNewRoom },
+      { id: 3, ...validNewRoom },
     );
 
-    expect(generateNewIdRoom()).toBe(4);
-  });
-});
-
-describe('isRoom', () => {
-  const validRoom = {
-    name: 'Room A',
-    capacity: 12,
-    floor: 2,
-    equipment: ['projector'],
-  };
-
-  test('accepts a room without id', () => {
-    expect(isRoom(validRoom)).toBe(true);
-  });
-
-  test('accepts a room with a numeric id', () => {
-    expect(isRoom({ ...validRoom, id: 1 })).toBe(true);
-  });
-
-  test('rejects an id that is not a number', () => {
-    expect(isRoom({ ...validRoom, id: 'abc' })).toBe(false);
-  });
-
-  test('rejects a missing body', () => {
-    expect(isRoom(undefined)).toBeFalsy();
-  });
-
-  test('rejects invalid room fields', () => {
-    expect(isRoom({ ...validRoom, id: 1, capacity: 0 })).toBe(false);
-    expect(isRoom({ id: 1, capacity: 12, floor: 2, equipment: [] })).toBe(
-      false,
-    );
+    expect(generateNewIdRoom()).toBe(6);
   });
 });

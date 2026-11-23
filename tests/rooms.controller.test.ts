@@ -270,6 +270,7 @@ describe('POST /rooms', () => {
 
 describe('PUT /rooms/:id', () => {
   const updatedRoom = {
+    id: 1,
     name: 'Room A (renovated)',
     capacity: 20,
     floor: 2,
@@ -281,31 +282,31 @@ describe('PUT /rooms/:id', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual({ id: 1, ...updatedRoom });
+    expect(response.body).toEqual(updatedRoom);
   });
 
   test('stores the update', async () => {
     await request(app).put('/rooms/1').send(updatedRoom);
 
-    expect(rooms.find((room) => room.id === 1)).toEqual({
-      id: 1,
-      ...updatedRoom,
-    });
+    expect(rooms.find((room) => room.id === 1)).toEqual(updatedRoom);
     expect(rooms).toHaveLength(3); // no room added or removed
   });
 
-  test('accepts the same id in the body', async () => {
+  test('returns 400 when the body has no id', async () => {
     const response = await request(app)
       .put('/rooms/1')
-      .send({ id: 1, ...updatedRoom });
+      .send({ ...updatedRoom, id: undefined });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('error');
+    expect(rooms.find((room) => room.id === 1)?.capacity).toBe(12); // unchanged
   });
 
   test('returns 400 when the id in the body does not match', async () => {
     const response = await request(app)
       .put('/rooms/1')
-      .send({ id: 2, ...updatedRoom });
+      .send({ ...updatedRoom, id: 2 });
 
     expect(response.status).toBe(400);
     expect(response.headers['content-type']).toMatch(/json/);
@@ -313,7 +314,9 @@ describe('PUT /rooms/:id', () => {
   });
 
   test('returns 404 when the room does not exist', async () => {
-    const response = await request(app).put('/rooms/999').send(updatedRoom);
+    const response = await request(app)
+      .put('/rooms/999')
+      .send({ ...updatedRoom, id: 999 });
 
     expect(response.status).toBe(404);
     expect(response.headers['content-type']).toMatch(/json/);

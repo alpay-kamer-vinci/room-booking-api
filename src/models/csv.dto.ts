@@ -11,3 +11,12 @@ export interface UserCsvDto {
   name: string;
   email: string;
 }
+
+export interface BookingCsvDto {
+  id: string;
+  roomId: string;
+  userId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+}

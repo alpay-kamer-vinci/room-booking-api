@@ -1,5 +1,6 @@
 import { Room } from '../models/room.model';
-import { RoomCsvDto } from '../models/csv.dto';
+import { User } from '../models/user.model';
+import { RoomCsvDto, UserCsvDto } from '../models/csv.dto';
 
 export const ROOM_CSV_COLUMNS: (keyof RoomCsvDto)[] = [
   'id',
@@ -18,4 +19,11 @@ export function toRoomCsvDto(room: Room): RoomCsvDto {
     floor: String(room.floor),
     equipment: room.equipment.join(','),
   };
+}
+
+export const USER_CSV_COLUMNS: (keyof UserCsvDto)[] = ['id', 'name', 'email'];
+
+// Maps a user to the flat row exposed in the CSV export
+export function toUserCsvDto(user: User): UserCsvDto {
+  return { id: String(user.id), name: user.name, email: user.email };
 }

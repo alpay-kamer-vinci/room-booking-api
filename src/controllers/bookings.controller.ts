@@ -8,11 +8,17 @@ import {
   hasOverlap,
   isNewBooking,
 } from '../utils/bookings.utils';
+import {
+  toBooking,
+  toBookingDto,
+  toBookingDtos,
+  toNewBooking,
+} from '../mappers/booking.mapper';
 
 export const bookingsController = Router();
 
 bookingsController.get('/', (request: Request, response: Response) => {
-  return response.status(200).json(bookings);
+  return response.status(200).json(toBookingDtos(bookings));
 });
 
 bookingsController.get('/:id', (request: Request, response: Response) => {
@@ -28,7 +34,7 @@ bookingsController.get('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'Booking not found' });
   }
 
-  return response.status(200).json(booking);
+  return response.status(200).json(toBookingDto(booking));
 });
 
 bookingsController.post('/', (request: Request, response: Response) => {
@@ -36,7 +42,7 @@ bookingsController.post('/', (request: Request, response: Response) => {
     return response.status(400).json({ error: 'Invalid booking' });
   }
 
-  const newBooking = request.body;
+  const newBooking = toNewBooking(request.body);
 
   if (!rooms.some((room) => room.id === newBooking.roomId)) {
     return response.status(404).json({ error: 'Room not found' });
@@ -50,10 +56,10 @@ bookingsController.post('/', (request: Request, response: Response) => {
     return response.status(409).json({ error: 'Booking overlaps' });
   }
 
-  const booking = { id: generateNewIdBooking(bookings), ...newBooking };
+  const booking = toBooking(generateNewIdBooking(bookings), newBooking);
   bookings.push(booking);
 
-  return response.status(201).json(booking);
+  return response.status(201).json(toBookingDto(booking));
 });
 
 bookingsController.put('/:id', (request: Request, response: Response) => {
@@ -78,7 +84,7 @@ bookingsController.put('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'Booking not found' });
   }
 
-  const newBooking = request.body;
+  const newBooking = toNewBooking(request.body);
 
   if (!rooms.some((room) => room.id === newBooking.roomId)) {
     return response.status(404).json({ error: 'Room not found' });
@@ -92,17 +98,10 @@ bookingsController.put('/:id', (request: Request, response: Response) => {
     return response.status(409).json({ error: 'Booking overlaps' });
   }
 
-  const updated = {
-    id,
-    roomId: newBooking.roomId,
-    userId: newBooking.userId,
-    date: newBooking.date,
-    startTime: newBooking.startTime,
-    endTime: newBooking.endTime,
-  };
+  const updated = toBooking(id, newBooking);
   bookings[index] = updated;
 
-  return response.status(200).json(updated);
+  return response.status(200).json(toBookingDto(updated));
 });
 
 bookingsController.delete('/:id', (request: Request, response: Response) => {

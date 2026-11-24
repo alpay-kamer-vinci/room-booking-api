@@ -10,7 +10,7 @@ import {
   toBookingCsvDto,
   toRoomCsvDto,
   toUserCsvDto,
-} from '../utils/csv.mappers';
+} from '../mappers/csv.mapper';
 
 export const exportController = Router();
 

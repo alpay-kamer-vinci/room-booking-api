@@ -1,4 +1,4 @@
-import { Booking, NewBooking } from '../models/booking.model';
+import { Booking, NewBooking, NewBookingDto } from '../models/booking.model';
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -24,8 +24,8 @@ export function generateNewIdBooking(bookings: Booking[]): number {
   return Math.max(0, ...getBookingIds(bookings)) + 1;
 }
 
-export function isNewBooking(body: unknown): body is NewBooking {
-  const b = body as NewBooking;
+export function isNewBooking(body: unknown): body is NewBookingDto {
+  const b = body as NewBookingDto;
   return (
     typeof b === 'object' &&
     b !== null &&

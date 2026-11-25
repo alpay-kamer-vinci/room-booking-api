@@ -308,3 +308,14 @@ test('DELETE /bookings/:id does not delete the other bookings', async () => {
   const res = await request(app).get('/bookings').expect(200);
   expect(res.body).toEqual([firstBooking]);
 });
+
+test('POST /bookings ignores unknown fields', async () => {
+  const res = await request(app)
+    .post('/bookings')
+    .send({ ...validBody, extra: 'ignored' })
+    .expect('Content-Type', /json/)
+    .expect(201);
+
+  expect(res.body).toEqual({ id: 1, ...validBody });
+  expect(bookings).toEqual([{ id: 1, ...validBody }]);
+});

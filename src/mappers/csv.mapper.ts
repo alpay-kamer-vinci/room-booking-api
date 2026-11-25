@@ -1,7 +1,7 @@
 import { Room } from '../models/room.model';
 import { User } from '../models/user.model';
 import { Booking } from '../models/booking.model';
-import { BookingCsvDto, RoomCsvDto, UserCsvDto } from '../models/csv.dto';
+import { BookingCsvDto, RoomCsvDto, UserCsvDto } from '../models/csv.model';
 
 export const ROOM_CSV_COLUMNS: (keyof RoomCsvDto)[] = [
   'id',

@@ -1,7 +1,7 @@
-import { NewUser, User, users } from '../models/user.model';
+import { NewUserDTO, User, users } from '../models/user.model';
 import { isNumber, isString } from './common.utils';
 
-export function isNewUser(value: unknown): value is NewUser {
+export function isNewUser(value: unknown): value is NewUserDTO {
   if (typeof value !== 'object' || value === null) return false;
 
   const user = value as Record<string, unknown>;

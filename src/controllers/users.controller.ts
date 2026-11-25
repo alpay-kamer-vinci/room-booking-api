@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
+import { toBookingDtos } from '../mappers/booking.mapper';
+import { UserMapper } from '../mappers/user.mapper';
 import { bookings } from '../models/booking.model';
-import { rooms } from '../models/room.model';
 import { User, users } from '../models/user.model';
 import { generateNewIdUser, isNewUser, isUser } from '../utils/users.utils';
 import { isNumber } from '../utils/common.utils';
@@ -8,7 +9,7 @@ import { isNumber } from '../utils/common.utils';
 export const usersController = Router();
 
 usersController.get('/', (_request: Request, response: Response) => {
-  return response.status(200).json(users);
+  return response.status(200).json(users.map(UserMapper.toDto));
 });
 
 usersController.get('/:id/bookings', (request: Request, response: Response) => {
@@ -24,16 +25,9 @@ usersController.get('/:id/bookings', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'User not found' });
   }
 
-  const userBookings = bookings
-    .filter((booking) => booking.userId === id)
-    .map((booking) => ({
-      id: booking.id,
-      userId: booking.userId,
-      room: rooms.find((room) => room.id === booking.roomId),
-      date: booking.date,
-      startTime: booking.startTime,
-      endTime: booking.endTime,
-    }));
+  const userBookings = toBookingDtos(
+    bookings.filter((booking) => booking.userId === id),
+  );
 
   return response.status(200).json(userBookings);
 });
@@ -51,7 +45,7 @@ usersController.get('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'User not found' });
   }
 
-  return response.status(200).json(user);
+  return response.status(200).json(UserMapper.toDto(user));
 });
 
 usersController.delete('/:id', (request: Request, response: Response) => {
@@ -110,10 +104,11 @@ usersController.put('/:id', (request: Request, response: Response) => {
     return response.status(404).json({ error: 'User not found' });
   }
 
-  user.name = userModified.name;
-  user.email = userModified.email;
+  const mappedUser = UserMapper.fromDto(userModified);
+  user.name = mappedUser.name;
+  user.email = mappedUser.email;
 
-  return response.status(200).json(user);
+  return response.status(200).json(UserMapper.toDto(user));
 });
 
 usersController.post('/', (request: Request, response: Response) => {
@@ -127,11 +122,10 @@ usersController.post('/', (request: Request, response: Response) => {
 
   const newUser: User = {
     id: generateNewIdUser(),
-    name: request.body.name,
-    email: request.body.email,
+    ...UserMapper.fromNewDto(request.body),
   };
 
   users.push(newUser);
 
-  return response.status(201).json(newUser);
+  return response.status(201).json(UserMapper.toDto(newUser));
 });

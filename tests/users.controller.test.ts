@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
 import { app } from '../src/app';
 import { Booking, bookings } from '../src/models/booking.model';
-import { rooms } from '../src/models/room.model';
 import { User, users } from '../src/models/user.model';
 
 const testUsers: User[] = [
@@ -105,8 +104,8 @@ describe('GET /users/:id/bookings', () => {
     expect(res.body).toEqual([
       {
         id: 1,
+        roomId: 1,
         userId: 1,
-        room: rooms[0],
         date: '2026-11-27',
         startTime: '10:00',
         endTime: '11:00',
@@ -222,6 +221,7 @@ describe('POST /users', () => {
       name: 'New User',
       email: 'new.user@example.com',
     });
+    expect(users[7].id).toBe(8);
   });
 
   test('rejects an invalid user', async () => {
@@ -257,6 +257,11 @@ describe('PUT /users/:id', () => {
       name: 'Updated User',
       email: 'updated.user@example.com',
     });
+    expect(users[0]).toEqual({
+      id: 1,
+      name: 'Updated User',
+      email: 'updated.user@example.com',
+    });
   });
 
   test('returns 400 for an invalid id', async () => {
@@ -271,13 +276,14 @@ describe('PUT /users/:id', () => {
 
   test('rejects an invalid user', async () => {
     const res = await request(app).put('/users/1').send({
+      id: 1,
       name: 'Updated User',
     });
 
     expect(res.status).toBe(400);
   });
 
-  test('rejects different ids', async () => {
+  test('rejects different ids in the URL and body', async () => {
     const res = await request(app).put('/users/1').send({
       id: 2,
       name: 'Updated User',
@@ -285,6 +291,7 @@ describe('PUT /users/:id', () => {
     });
 
     expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Ids don't match" });
   });
 
   test('returns 404 when the user does not exist', async () => {
